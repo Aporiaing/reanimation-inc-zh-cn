@@ -83,4 +83,11 @@ if ($targetHash -eq $patchHash) {
     throw '它不是本补丁支持的构建 4350587，也不是本补丁已安装版本。未修改任何文件。'
 }
 
-& (Join-Path $PSScriptRoot '设为简体中文.ps1')
+$regPath = 'HKCU:\Software\Nuclear Games\Reanimation inc'
+if (-not (Test-Path -LiteralPath $regPath)) {
+    New-Item -Path $regPath -Force | Out-Null
+}
+# Unity PlayerPrefs stores strings as a null-terminated UTF-8 byte array in the registry.
+[byte[]]$language = 67,104,105,110,101,115,101,0
+New-ItemProperty -LiteralPath $regPath -Name 'I2 Language_h3293684300' -PropertyType Binary -Value $language -Force | Out-Null
+Write-Host '已将游戏语言偏好设为简体中文。请重新启动游戏。'
